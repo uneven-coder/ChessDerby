@@ -1,0 +1,321 @@
+{
+ "fps": 15,
+ "blend": 0.25,
+ "speed": 1,
+ "frame": "960x1536",
+ "sprite": 300,
+ "ends": {
+  "hover": "once",
+  "drag": "hold",
+  "attack": "loop"
+ },
+ "seed": "chessderby-1",
+ "skip": [
+  102301
+ ],
+ "hover": [
+  "Hello",
+  "Happy",
+  "Cheering",
+  "Joy",
+  "Fist pump",
+  "Peace sign",
+  "Hopeful",
+  "Clapping",
+  "Salute",
+  "Idea",
+  "Hand on chest",
+  "Shy",
+  "Joking",
+  "Dramatic pose",
+  "Appeal",
+  "Pose",
+  "Magic",
+  "Hands together"
+ ],
+ "drag": [
+  "Hands up",
+  "Surprised",
+  "Oh",
+  "Banzai",
+  "Flexing",
+  "Magic",
+  "Hopeful",
+  "Stretching",
+  "Shocked",
+  "Dramatic pose",
+  "Clapping"
+ ],
+ "attack": [
+  "Guard",
+  "Shocked",
+  "Threatening",
+  "Fighting",
+  "Pain",
+  "Crying",
+  "Hand to mouth",
+  "Sad",
+  "Sorry",
+  "Angry",
+  "Exasperated",
+  "Surprised",
+  "No good",
+  "Shaking",
+  "Martial arts"
+ ],
+ "faces": {
+  "hover": {
+   "Hello": "Smile",
+   "Happy": "Happy",
+   "Cheering": "Happy",
+   "Joy": "Happy",
+   "Fist pump": "Happy",
+   "Peace sign": "Laugh",
+   "Hopeful": "Smile",
+   "Clapping": "Happy",
+   "Salute": "Neutral",
+   "Idea": "Smug",
+   "Hand on chest": "Smile",
+   "Shy": "Shy",
+   "Joking": "Wink",
+   "Dramatic pose": "Smug",
+   "Appeal": "Smug",
+   "Pose": "Smile",
+   "Magic": "Laugh",
+   "Hands together": "Smile",
+   "Motion": "Smile"
+  },
+  "drag": {
+   "Hands up": "Surprised",
+   "Surprised": "Surprised",
+   "Oh": "Surprised",
+   "Banzai": "Happy",
+   "Flexing": "Happy",
+   "Magic": "Laugh",
+   "Hopeful": "Troubled",
+   "Stretching": "Smile",
+   "Shocked": "Surprised",
+   "Dramatic pose": "Laugh",
+   "Clapping": "Laugh"
+  },
+  "attack": {
+   "Guard": "Troubled",
+   "Shocked": "Surprised",
+   "Threatening": "Angry",
+   "Fighting": "Angry",
+   "Pain": "Surprised",
+   "Crying": "Sad",
+   "Hand to mouth": "Shy",
+   "Sad": "Sad",
+   "Sorry": "Troubled",
+   "Angry": "Angry",
+   "Exasperated": "Troubled",
+   "Surprised": "Surprised",
+   "No good": "Troubled",
+   "Shaking": "Troubled",
+   "Martial arts": "Angry"
+  }
+ },
+ "overrides": {
+  "1015-101501": {
+   "hover": {
+    "family": "Dramatic pose",
+    "set": "5",
+    "face": "Smug",
+    "why": "chosen by hand"
+   },
+   "drag": {
+    "family": "Hands up",
+    "set": "4",
+    "face": "Surprised",
+    "why": "chosen by hand"
+   },
+   "attack": {
+    "family": "Shocked",
+    "set": "1",
+    "face": "Troubled",
+    "why": "chosen by hand"
+   }
+  },
+  "1017-101701": {
+   "hover": {
+    "family": "Salute",
+    "set": "1",
+    "face": "Base",
+    "why": "chosen by hand"
+   },
+   "drag": {
+    "family": "Hands up",
+    "set": "2",
+    "face": "Base",
+    "why": "chosen by hand"
+   },
+   "attack": {
+    "family": "Threatening",
+    "set": "1",
+    "face": "Angry",
+    "why": "chosen by hand"
+   }
+  },
+  "1032-103201": {
+   "hover": {
+    "family": "Idea",
+    "set": "1",
+    "face": "Smug",
+    "why": "chosen by hand"
+   },
+   "drag": {
+    "family": "Hands up",
+    "set": "3",
+    "face": "Surprised",
+    "why": "chosen by hand"
+   },
+   "attack": {
+    "family": "Guard",
+    "set": "2",
+    "face": "Troubled",
+    "why": "chosen by hand"
+   }
+  },
+  "1025-102501": {
+   "hover": {
+    "family": "Hand on chest",
+    "set": "2",
+    "face": "Smile",
+    "why": "chosen by hand"
+   },
+   "drag": {
+    "family": "Hands up",
+    "set": "1",
+    "face": "Surprised",
+    "why": "chosen by hand"
+   },
+   "attack": {
+    "family": "Hand to mouth",
+    "set": "1",
+    "face": "Shy",
+    "why": "chosen by hand"
+   }
+  },
+  "1065-106501": {
+   "hover": {
+    "family": "Peace sign",
+    "set": "2",
+    "face": "Laugh",
+    "why": "chosen by hand"
+   },
+   "drag": {
+    "family": "Flexing",
+    "set": "1",
+    "face": "Happy",
+    "why": "chosen by hand"
+   },
+   "attack": {
+    "family": "Surprised",
+    "set": "1",
+    "face": "Surprised",
+    "why": "chosen by hand"
+   }
+  },
+  "1030-103001": {
+   "hover": {
+    "family": "Shy",
+    "set": "1",
+    "face": "Shy",
+    "why": "chosen by hand"
+   },
+   "drag": {
+    "family": "Hopeful",
+    "set": "1",
+    "face": "Troubled",
+    "why": "chosen by hand"
+   },
+   "attack": {
+    "family": "Crying",
+    "set": "1",
+    "face": "Sad",
+    "why": "chosen by hand"
+   }
+  },
+  "1021-102101": {
+   "hover": {
+    "family": "Fist pump",
+    "set": "1",
+    "face": "Happy",
+    "why": "chosen by hand"
+   },
+   "drag": {
+    "family": "Oh",
+    "set": "5",
+    "face": "Smug",
+    "why": "chosen by hand"
+   },
+   "attack": {
+    "family": "Fighting",
+    "set": "2",
+    "face": "Angry",
+    "why": "chosen by hand"
+   }
+  },
+  "1006-100601": {
+   "hover": {
+    "family": "Cheering",
+    "set": "1",
+    "face": "Happy",
+    "why": "chosen by hand"
+   },
+   "drag": {
+    "family": "Clapping",
+    "set": "1",
+    "face": "Laugh",
+    "why": "chosen by hand"
+   },
+   "attack": {
+    "family": "Guard",
+    "set": "3",
+    "face": "Troubled",
+    "why": "chosen by hand"
+   }
+  },
+  "1003-100301": {
+   "hover": {
+    "family": "Joy",
+    "set": "1",
+    "face": "Happy",
+    "why": "chosen by hand"
+   },
+   "drag": {
+    "family": "Dramatic pose",
+    "set": "3",
+    "face": "Laugh",
+    "why": "chosen by hand"
+   },
+   "attack": {
+    "family": "Pain",
+    "set": "1",
+    "face": "Surprised",
+    "why": "chosen by hand"
+   }
+  },
+  "1007-100701": {
+   "hover": {
+    "family": "Joking",
+    "set": "1",
+    "face": "Wink",
+    "why": "chosen by hand"
+   },
+   "drag": {
+    "family": "Magic",
+    "set": "1",
+    "face": "Laugh",
+    "why": "chosen by hand"
+   },
+   "attack": {
+    "family": "Shocked",
+    "set": "2",
+    "face": "Troubled",
+    "why": "chosen by hand"
+   }
+  }
+ }
+}

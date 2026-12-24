@@ -1,0 +1,38 @@
+{
+  "name": "chessderby",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Animated character chess pieces for lichess.org and chess.com, and the site that builds your own extension. Unofficial fan project.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "setup": "node pipeline/assets.mjs setup",
+    "sprites": "node pipeline/sprites.mjs",
+    "sprites:push": "node pipeline/assets.mjs push",
+    "sprites:pull": "node pipeline/assets.mjs pull",
+    "predev": "node pipeline/assets.mjs build",
+    "dev": "next dev",
+    "prebuild": "node pipeline/assets.mjs build",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"pipeline/tests/*.test.mjs\""
+  },
+  "dependencies": {
+    "fflate": "^0.8.4",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@zip.js/zip.js": "^2.28.1",
+    "aws4fetch": "^1.0.20",
+    "esbuild": "^0.28.2",
+    "javascript-obfuscator": "^5.12.2",
+    "puppeteer-core": "^26.3.0",
+    "typescript": "^7.1.2"
+  }
+}

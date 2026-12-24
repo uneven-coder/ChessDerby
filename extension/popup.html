@@ -1,0 +1,39 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>ChessDerby</title>
+<style>
+  :root { color-scheme: light dark; --ink: #4a2a49; --paper: #fff4f9; --line: #ffd3e6; --accent: #b4306a; --button: #c73a76; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #f6e9f4; --paper: #2b2034; --line: #4a3555; --accent: #ff9cc4; } }
+  body { width: 300px; margin: 0; padding: 14px; background: var(--paper); color: var(--ink); font: 13px/1.4 system-ui, sans-serif; }
+  h1 { font-size: 15px; margin: 0 0 10px; color: var(--accent); }
+  label { display: flex; justify-content: space-between; align-items: center; margin: 8px 0 2px; }
+  input { accent-color: var(--button); }
+  input[type=range] { width: 100%; }
+  hr { border: 0; border-top: 2px solid var(--line); margin: 12px 0; }
+  button { font: inherit; font-weight: 700; padding: 5px 14px; border: 0; border-radius: 99px; background: var(--button); color: #fff; cursor: pointer; }
+  button.quiet { background: transparent; color: var(--accent); border: 2px solid var(--line); }
+  .note { margin: 8px 0; font-size: 11px; }
+  .updating { margin: 24px auto; }
+  .updating :is(label, input, hr, #reset, #update) { display: none; }
+</style>
+<h1>ChessDerby</h1>
+<label><span>Character pieces</span><input type="checkbox" id="enabled"></label>
+<label><span>Move board to fit characters</span><input type="checkbox" id="moveBoard"></label>
+<label><span>Piece size</span><span id="pieceScaleText"></span></label>
+<input type="range" id="pieceScale" aria-label="Piece size">
+<label><span>Pawn size</span><span id="pawnScaleText"></span></label>
+<input type="range" id="pawnScale" aria-label="Pawn size">
+<label><span>Outline around pieces</span><input type="checkbox" id="outline"></label>
+<label><span>Outline on pawns</span><input type="checkbox" id="pawnOutline"></label>
+<label><span>Outline thickness</span><span id="outlineWidthText"></span></label>
+<input type="range" id="outlineWidth" aria-label="Outline thickness">
+<label><span>Reacts to the mouse</span><input type="checkbox" id="hover"></label>
+<label><span>Reacts to being picked up</span><input type="checkbox" id="drag"></label>
+<label><span>Reacts to being attacked</span><input type="checkbox" id="attack"></label>
+<p><button id="reset" type="button" class="quiet">Reset</button></p>
+<hr>
+<button id="update" type="button">Update</button>
+<p id="status" class="note" role="status"></p>
+<button id="install" type="button" hidden>Install update</button>
+<p class="note">Unofficial fan project. The characters belong to Cygames; not affiliated with or endorsed by Cygames, Lichess or Chess.com.</p>
+<script src="popup.js"></script>
