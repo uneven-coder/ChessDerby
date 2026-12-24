@@ -84,19 +84,19 @@ export function loadUnit(asset: string): Promise<UnitFile> {
   return units.get(asset)!;
 }
 
-async function outlined(data: Uint8Array<ArrayBuffer>, { cell, plinth }: CatalogUnit, piece?: string): Promise<string> {
+async function outlined(data: Uint8Array<ArrayBuffer>, { cell, plinth }: CatalogUnit, side: Side, piece?: string): Promise<string> {
   const image = await createImageBitmap(new Blob([data], { type: 'image/webp' }));
   const layout = { cols: 1, rows: 1, width: image.width, height: image.height, cellWidth: cell[0], scale: image.width / cell[0], x: 0, y: 0 };
-  const dressed = dress(image, { ...layout, plinth, side: 'white', piece }) as OffscreenCanvas;
+  const dressed = dress(image, { ...layout, plinth, side, piece }) as OffscreenCanvas;
   image.close();
   const canvas = Object.assign(document.createElement('canvas'), { width: dressed.width, height: dressed.height });
   canvas.getContext('2d')!.drawImage(dressed, 0, 0);
   return canvas.toDataURL();
 }
 
-export function thumbUrl(unit: CatalogUnit, piece?: string): Promise<string> {
-  const key = `${unit.thumb}:${piece}`;
-  if (!thumbs.has(key)) thumbs.set(key, openSprite(unit.thumb!).then(data => outlined(data, unit, piece)));
+export function thumbUrl(unit: CatalogUnit, piece?: string, side: Side = 'white'): Promise<string> {
+  const key = `${unit.thumb}:${side}:${piece}`;
+  if (!thumbs.has(key)) thumbs.set(key, openSprite(unit.thumb!).then(data => outlined(data, unit, side, piece)));
   return thumbs.get(key)!;
 }
 

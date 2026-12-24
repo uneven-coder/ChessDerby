@@ -9,6 +9,7 @@ const STATE_TEXT = { hover: 'Hover', drag: 'Drag', attack: 'Attack' } as const;
 function Tile({ first, catalog, side }: { first: CatalogUnit; catalog: Catalog; side: Side }) {
   const [shownId, setShownId] = useState(first.id);
   const [near, setNear] = useState(false);
+  const [live, setLive] = useState(false);
   const [target, hold] = useHold();
   const holder = useRef<HTMLDivElement>(null);
   const unit = catalog.units[shownId] ?? first;
@@ -22,14 +23,22 @@ function Tile({ first, catalog, side }: { first: CatalogUnit; catalog: Catalog; 
   }, []);
 
   return (
-    <article className="card tile" aria-label={unit.name}>
+    <article
+      className="card tile"
+      aria-label={unit.name}
+      onPointerMove={event => { if (event.pointerType === 'mouse') setLive(true); }}
+      onPointerLeave={event => { if (event.pointerType === 'mouse') setLive(false); }}
+      onClick={() => setLive(true)}
+      onFocus={() => setLive(true)}
+      onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget) && !event.currentTarget.matches(':hover')) setLive(false); }}
+    >
       <div className="holder" ref={holder}>
-        {near ? <UnitView asset={unit.unit} poster={unit} side={side} width={150} target={target} /> : null}
+        {near ? <UnitView asset={unit.unit} poster={unit} side={side} width={150} target={target} live={live} /> : null}
       </div>
       <h2>{unit.name}</h2>
       <p className="muted">{unit.outfit}</p>
       <Outfits choices={outfitChoices(catalog, unit)} onPick={setShownId} />
-      <div className="states" role="group" aria-label="Press and hold to see it move">
+      <div className="states" role="group" aria-label="Press and hold to see it react" onPointerDown={() => setLive(true)}>
         {STATES.map(state => <button key={state} type="button" className="btn small" {...hold(state)}>{STATE_TEXT[state]}</button>)}
       </div>
     </article>
@@ -54,7 +63,7 @@ export default function GalleryPage() {
       {!catalog && !failure ? <p className="muted">Loading…</p> : null}
       {catalog ? (
         <>
-          <p className="muted">All {units.length} characters. Press and hold a button to see how each one reacts on a board.</p>
+          <p className="muted">All {units.length} characters. Point at or tap one to see it move, and press and hold a button to see how it reacts on a board.</p>
           <div className="gallery-tools">
             <input type="search" placeholder="Search by name or outfit" value={search} onChange={event => setSearch(event.target.value)} aria-label="Search" />
             <div className="seg" role="group" aria-label="Side">

@@ -113,8 +113,8 @@ class UnitPlayer {
   }
 }
 
-/** An animated character. `prepare` loads every reaction up front so a press answers at once; `poster` is the thumbnail shown until the first frame. */
-export function UnitView({ asset, side = 'white', piece, width = 140, target = 'idle', prepare = false, poster }: {
+/** An animated character. `prepare` loads every reaction up front so a press answers at once; `poster` is the thumbnail shown until the first frame, and all that is shown (and downloaded) while not `live`. */
+export function UnitView({ asset, side = 'white', piece, width = 140, target = 'idle', prepare = false, live = true, poster }: {
   asset: string;
   poster?: CatalogUnit;
   side?: Side;
@@ -122,6 +122,7 @@ export function UnitView({ asset, side = 'white', piece, width = 140, target = '
   width?: number;
   target?: State | 'idle';
   prepare?: boolean;
+  live?: boolean;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const player = useRef<UnitPlayer | null>(null);
@@ -130,6 +131,7 @@ export function UnitView({ asset, side = 'white', piece, width = 140, target = '
   latest.current = { side, piece, width, target };
 
   useEffect(() => {
+    if (!live) return;
     let cancelled = false;
     let made: UnitPlayer | null = null;
     setError(null);
@@ -146,17 +148,22 @@ export function UnitView({ asset, side = 'white', piece, width = 140, target = '
       made?.stop();
       player.current = null;
     };
-  }, [asset, prepare]);
+  }, [asset, prepare, live]);
 
   useEffect(() => {
     let cancelled = false;
-    if (poster?.thumb && side === 'white') thumbUrl(poster, piece).then(url => {
+    const shown = canvas.current;
+    if (!live && shown) {
+      shown.getContext('2d')!.clearRect(0, 0, shown.width, shown.height);
+      delete shown.dataset.drawn;
+    }
+    if (poster?.thumb) thumbUrl(poster, piece, side).then(url => {
       const element = canvas.current;
       if (cancelled || !element || 'drawn' in element.dataset) return;
       element.style.backgroundImage = `url(${url})`;
     }, () => {});
     return () => { cancelled = true; };
-  }, [poster, side, piece]);
+  }, [poster, side, piece, live]);
 
   useEffect(() => { player.current?.reconfigure(side, width, piece); }, [side, width, piece]);
   useEffect(() => { if (player.current) player.current.target = target; }, [target]);

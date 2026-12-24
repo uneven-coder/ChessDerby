@@ -5,11 +5,12 @@ import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import './globals.css';
 
-const rounded = M_PLUS_Rounded_1c({ subsets: ['latin'], weight: ['500', '800'], display: 'swap' });
+const rounded = M_PLUS_Rounded_1c({ subsets: ['latin'], weight: ['500', '800'], display: 'swap', preload: false });
 
 export const metadata: Metadata = {
   description: 'Put animated characters on your chess pieces on Lichess and Chess.com. A free fan project; build your own browser extension here.',
-  robots: { index: true, follow: true, noimageindex: true }
+  robots: { index: true, follow: true, noimageindex: true },
+  verification: { google: '_P8KUgtwSzkXTeJesObCE0q0Q2-3Bqt-3e6ZNdfdh8g' }
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
