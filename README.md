@@ -9,6 +9,8 @@ This works by using a automated script to record the characters from the game, t
 
 The program would technically work with any 3d model but i like umamusume and i like chess, so this is what i made, its also easy to automatie with the pretty derby game.
 
+Ai has helped in the development of this project, but the code is written by me, automations, functionality, and testing has been done or started by me, code has been improved by ai but has been reviewed and tested by me, and the ai has not been used to generate any of the content on the site or in the extension.
+
 ## The extension
 
 Press **Build extension** on the site, unzip the download, open `chrome://extensions`, turn on developer mode and choose **Load unpacked** on the unzipped folder. Keep that folder somewhere like Documents, and do not drop the zip onto the page: the browser then unpacks it inside its own system folder, which the updater is not allowed to write to.
