@@ -53,17 +53,27 @@ const thumbs = new Map<string, Promise<string>>();
 const units = new Map<string, Promise<UnitFile>>();
 let key: Promise<CryptoKey> | null = null;
 let catalog: Promise<Catalog> | null = null;
+let sizes: Promise<Record<string, number>> | null = null;
 
 const secret = () => (key ??= assetKey(process.env.NEXT_PUBLIC_ASSET_KEY ?? ''));
 
-async function bytes(url: string, init?: RequestInit): Promise<Uint8Array<ArrayBuffer>> {
+async function bytes(url: string, init?: RequestInit, total?: number, report?: (done: number) => void): Promise<Uint8Array<ArrayBuffer>> {
   const response = await fetch(url, init);
   if (!response.ok) throw new Error('Some files could not be loaded. Reload the page and try again.');
-  return new Uint8Array(await response.arrayBuffer());
+  if (!total || !report || !response.body) return new Uint8Array(await response.arrayBuffer());
+  const reader = response.body.getReader();
+  const data = new Uint8Array(total);
+  for (let read = 0; ;) {
+    const { done, value } = await reader.read();
+    if (done) return data.subarray(0, read);
+    data.set(value, read);
+    report((read += value.length) / total);
+  }
 }
 
-export async function openSprite(name: string, init?: RequestInit): Promise<Uint8Array<ArrayBuffer>> {
-  return openAsset(await secret(), await bytes(`/sprites/${name}.bin`, init));
+export async function openSprite(name: string, init?: RequestInit, report?: (done: number) => void): Promise<Uint8Array<ArrayBuffer>> {
+  const total = report ? (await (sizes ??= fetch('/sizes.json').then(response => response.json()).catch(() => ({}))))[name] : undefined;
+  return openAsset(await secret(), await bytes(`/sprites/${name}.bin`, init, total, report));
 }
 
 const openJson = async (name: string, init?: RequestInit) => JSON.parse(decoder.decode(await openSprite(name, init)));

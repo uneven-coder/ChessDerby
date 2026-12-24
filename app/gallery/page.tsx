@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { characters, loadCatalog, matches, outfitChoices, STATES, type Catalog, type CatalogUnit, type Side } from '@/lib/catalog';
+import { characters, loadCatalog, matches, outfitChoices, STATES, type Catalog, type CatalogUnit, type Side, type State } from '@/lib/catalog';
 import { Outfits, UnitView, useHold } from '@/components/sprite';
 
 const STATE_TEXT = { hover: 'Hover', drag: 'Drag', attack: 'Attack' } as const;
@@ -10,6 +10,7 @@ function Tile({ first, catalog, side }: { first: CatalogUnit; catalog: Catalog; 
   const [shownId, setShownId] = useState(first.id);
   const [near, setNear] = useState(false);
   const [live, setLive] = useState(false);
+  const [loading, setLoading] = useState<Partial<Record<State, number>>>({});
   const [target, hold] = useHold();
   const holder = useRef<HTMLDivElement>(null);
   const unit = catalog.units[shownId] ?? first;
@@ -33,13 +34,22 @@ function Tile({ first, catalog, side }: { first: CatalogUnit; catalog: Catalog; 
       onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget) && !event.currentTarget.matches(':hover')) setLive(false); }}
     >
       <div className="holder" ref={holder}>
-        {near ? <UnitView asset={unit.unit} poster={unit} side={side} width={150} target={target} live={live} /> : null}
+        {near ? <UnitView asset={unit.unit} poster={unit} side={side} width={150} target={target} live={live} onProgress={(state, done) => setLoading(now => ({ ...now, [state]: done }))} /> : null}
       </div>
       <h2>{unit.name}</h2>
       <p className="muted">{unit.outfit}</p>
       <Outfits choices={outfitChoices(catalog, unit)} onPick={setShownId} />
       <div className="states" role="group" aria-label="Press and hold to see it react" onPointerDown={() => setLive(true)}>
-        {STATES.map(state => <button key={state} type="button" className="btn small" {...hold(state)}>{STATE_TEXT[state]}</button>)}
+        {STATES.map(state => (
+          <button
+            key={state}
+            type="button"
+            className={`btn small${loading[state] === undefined ? '' : ' fetching'}`}
+            style={{ '--done': loading[state] } as React.CSSProperties}
+            aria-busy={loading[state] !== undefined}
+            {...hold(state)}
+          >{STATE_TEXT[state]}</button>
+        ))}
       </div>
     </article>
   );

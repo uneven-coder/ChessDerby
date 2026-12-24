@@ -4,13 +4,19 @@ import { useEffect, useRef, useState } from 'react';
 import { advance, cellLayout, clipsOfState, dress, pickFrame, timingOf, PAWN_REST } from '@/lib/core.js';
 import { CELL_ASPECT, loadUnit, openSprite, thumbUrl, STATES, type CatalogUnit, type Clip, type OutfitChoice, type Side, type State, type UnitFile } from '@/lib/catalog';
 
-/** Decoded sheets shared by every player showing the same clip at the same size; closed when no player holds them. */
-const sheets = new Map<string, { users: number; image: Promise<ImageBitmap> }>();
+/** A decoded sheet; `done` runs from 0 to 1 while it downloads. */
+interface Sheet { users: number; done: number; image: Promise<ImageBitmap> }
 
-async function decode(clip: Clip, unit: UnitFile, side: Side, piece: string | undefined, canvasWidth: number): Promise<ImageBitmap> {
+/** Told how much of a reaction has downloaded, or nothing once there is nothing to wait for. */
+type Progress = (state: State, done?: number) => void;
+
+/** Decoded sheets shared by every player showing the same clip at the same size; closed when no player holds them. */
+const sheets = new Map<string, Sheet>();
+
+async function decode(clip: Clip, unit: UnitFile, side: Side, piece: string | undefined, canvasWidth: number, report?: (done: number) => void): Promise<ImageBitmap> {
   const layout = cellLayout(unit.crop, unit.cell, canvasWidth);
   const rows = Math.ceil(clip.frames / clip.cols);
-  const blob = new Blob([await openSprite(clip.file)], { type: 'image/webp' });
+  const blob = new Blob([await openSprite(clip.file, undefined, report)], { type: 'image/webp' });
   const sheet = await createImageBitmap(blob, { resizeWidth: clip.cols * layout.width, resizeHeight: rows * layout.height, resizeQuality: 'high' });
   const dressed = dress(sheet, { ...layout, cols: clip.cols, rows, cellWidth: unit.cell[0], plinth: unit.plinth, side, piece });
   if (dressed === sheet) return sheet;
@@ -27,8 +33,9 @@ class UnitPlayer {
   private frame = 0;
   private held = new Map<string, ImageBitmap | null>();
   private drawn = '';
+  private reported: Partial<Record<State, number>> = {};
 
-  constructor(private canvas: HTMLCanvasElement, private unit: UnitFile, private side: Side, private cssWidth: number, private piece?: string) {
+  constructor(private canvas: HTMLCanvasElement, private unit: UnitFile, private side: Side, private cssWidth: number, private piece?: string, private progress?: Progress) {
     this.resize();
   }
 
@@ -59,7 +66,10 @@ class UnitPlayer {
       if (this.held.has(key)) continue;
       this.held.set(key, null);
       let entry = sheets.get(key);
-      if (!entry) sheets.set(key, entry = { users: 0, image: decode(clip, this.unit, this.side, this.piece, this.canvas.width) });
+      if (!entry) {
+        const made: Sheet = { users: 0, done: 0, image: decode(clip, this.unit, this.side, this.piece, this.canvas.width, this.progress && (done => { made.done = done * 0.95; })) };
+        sheets.set(key, entry = made);
+      }
       entry.users++;
       entry.image.then(image => { if (this.held.has(key)) this.held.set(key, image); }, () => sheets.delete(key));
     }
@@ -79,9 +89,19 @@ class UnitPlayer {
     this.load(clipsOfState(this.unit.clips[state]) as Clip[]);
   }
 
+  private track() {
+    for (const state of STATES) {
+      const clips = clipsOfState(this.unit.clips[state]) as Clip[];
+      const waiting = clips.some(clip => sheets.has(this.key(clip)) && this.held.get(this.key(clip)) === null);
+      const done = waiting ? clips.reduce((sum, clip) => sum + (this.held.get(this.key(clip)) ? 1 : sheets.get(this.key(clip))?.done ?? 0), 0) / clips.length : undefined;
+      if (done !== this.reported[state]) this.progress?.(state, this.reported[state] = done);
+    }
+  }
+
   start() {
     const run = (now: number) => {
       this.draw(now);
+      this.track();
       this.frame = requestAnimationFrame(run);
     };
     this.frame = requestAnimationFrame(run);
@@ -114,7 +134,7 @@ class UnitPlayer {
 }
 
 /** An animated character. `prepare` loads every reaction up front so a press answers at once; `poster` is the thumbnail shown until the first frame, and all that is shown (and downloaded) while not `live`. */
-export function UnitView({ asset, side = 'white', piece, width = 140, target = 'idle', prepare = false, live = true, poster }: {
+export function UnitView({ asset, side = 'white', piece, width = 140, target = 'idle', prepare = false, live = true, poster, onProgress }: {
   asset: string;
   poster?: CatalogUnit;
   side?: Side;
@@ -123,12 +143,13 @@ export function UnitView({ asset, side = 'white', piece, width = 140, target = '
   target?: State | 'idle';
   prepare?: boolean;
   live?: boolean;
+  onProgress?: Progress;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const player = useRef<UnitPlayer | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const latest = useRef({ side, piece, width, target });
-  latest.current = { side, piece, width, target };
+  const latest = useRef({ side, piece, width, target, onProgress });
+  latest.current = { side, piece, width, target, onProgress };
 
   useEffect(() => {
     if (!live) return;
@@ -137,7 +158,7 @@ export function UnitView({ asset, side = 'white', piece, width = 140, target = '
     setError(null);
     loadUnit(asset).then(file => {
       if (cancelled || !canvas.current) return;
-      made = new UnitPlayer(canvas.current, file, latest.current.side, latest.current.width, latest.current.piece);
+      made = new UnitPlayer(canvas.current, file, latest.current.side, latest.current.width, latest.current.piece, latest.current.onProgress && ((state, done) => latest.current.onProgress?.(state, done)));
       made.target = latest.current.target;
       player.current = made;
       if (prepare) STATES.forEach(state => made!.prepare(state));
@@ -147,6 +168,7 @@ export function UnitView({ asset, side = 'white', piece, width = 140, target = '
       cancelled = true;
       made?.stop();
       player.current = null;
+      STATES.forEach(state => latest.current.onProgress?.(state));
     };
   }, [asset, prepare, live]);
 
@@ -213,18 +235,21 @@ export function Outfits({ choices, onPick }: { choices: OutfitChoice[]; onPick: 
 export function useHold() {
   const [target, setTarget] = useState<State | 'idle'>('idle');
   const release = () => setTarget('idle');
-  const hold = (state: State) => ({
-    onPointerDown: () => setTarget(state),
-    onPointerUp: release,
-    onPointerCancel: release,
-    onPointerLeave: () => setTarget(current => (current === state ? 'idle' : current)),
-    onKeyDown: (event: React.KeyboardEvent) => {
-      if (event.key !== ' ' && event.key !== 'Enter') return;
-      event.preventDefault();
-      setTarget(state);
-    },
-    onKeyUp: release,
-    onBlur: release
-  });
+  const hold = (state: State) => {
+    const drop = () => setTarget(current => (current === state ? 'idle' : current));
+    return {
+      onPointerDown: () => setTarget(state),
+      onPointerUp: release,
+      onPointerCancel: release,
+      onPointerLeave: drop,
+      onKeyDown: (event: React.KeyboardEvent) => {
+        if (event.key !== ' ' && event.key !== 'Enter') return;
+        event.preventDefault();
+        setTarget(state);
+      },
+      onKeyUp: release,
+      onBlur: drop
+    };
+  };
   return [target, hold] as const;
 }

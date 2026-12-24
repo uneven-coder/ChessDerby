@@ -1,6 +1,6 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, createWriteStream, existsSync, mkdirSync, openAsBlob, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, createWriteStream, existsSync, mkdirSync, openAsBlob, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { open } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { Readable, Writable } from 'node:stream';
@@ -258,6 +258,8 @@ export async function buildSite() {
     }
     const { version } = JSON.parse(openFile(key, readFileSync(join(sprites, 'index.bin'))));
     console.log(`extension template: ${await buildTemplate(key, version)}`);
+    const sizes = readdirSync(sprites).filter(name => SPRITE_NAME.test(name)).map(name => [name.slice(0, -4), statSync(join(sprites, name)).size]);
+    writeFileSync(join(ROOT, 'public', 'sizes.json'), JSON.stringify(Object.fromEntries(sizes)) + '\n');
 }
 
 export function forbidden(paths) {

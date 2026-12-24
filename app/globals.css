@@ -158,6 +158,8 @@ input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--button); }
 .tile p { font-size: .82rem; margin: 0; }
 .tile .outfits, .tile .states { justify-content: center; }
 .tile .states { margin-top: auto; }
+.tile .states .fetching { position: relative; border-color: transparent; }
+.tile .states .fetching::after { content: ''; position: absolute; inset: -2px; padding: 3px; border-radius: inherit; pointer-events: none; background: conic-gradient(var(--pink) calc(var(--done) * 1turn), var(--line) 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 .tile .holder { width: 100%; height: 280px; display: grid; place-items: end center; overflow: hidden; border-radius: var(--radius-small); background: radial-gradient(ellipse at 50% 100%, var(--pink-soft), var(--art) 70%); }
 .tile .holder canvas { margin-bottom: -4px; }
 
