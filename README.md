@@ -5,6 +5,14 @@ With animated Uma Musume chess pieces for lichess.org and chess.com, the site bu
 
 An unofficial fan project. The characters belong to Cygames, Inc.
 
+Chess.com:
+
+
+Lichess:
+<img width="2473" height="1027" alt="image" src="https://github.com/user-attachments/assets/760a2c6d-a40b-49e4-8192-28d3aab793a7" />
+
+Website:
+
 This works by using a automated script to record the characters from the game, then composing them into sprites, if you would like your characters to be added, please contact me `@Cratior` on discord. I will not add characters from other franchises, and I will not add characters that are not in the game.
 
 The program would technically work with any 3d model but i like umamusume and i like chess, so this is what i made, its also easy to automatie with the pretty derby game.
@@ -25,3 +33,5 @@ Sprites are stored under meaningless names, encrypted with AES-256-GCM, decrypte
 
 Ill comply with any takedown request from copyright holders. The site is not monetized and does not contain ads.
 If you are a copyright holder and want to remove your characters, please contact me through the email address on the site.
+
+Additional licences and refrences can be found on the websites or `/app/credits/page.tsx`
