@@ -6,12 +6,13 @@ With animated Uma Musume chess pieces for lichess.org and chess.com, the site bu
 An unofficial fan project. The characters belong to Cygames, Inc.
 
 Chess.com:
-
+![The pieces moving on a chess.com board](./media/chess-com.webp)
 
 Lichess:
 <img width="2473" height="1027" alt="image" src="https://github.com/user-attachments/assets/760a2c6d-a40b-49e4-8192-28d3aab793a7" />
 
 Website:
+
 
 This works by using a automated script to record the characters from the game, then composing them into sprites, if you would like your characters to be added, please contact me `@Cratior` on discord. I will not add characters from other franchises, and I will not add characters that are not in the game.
 

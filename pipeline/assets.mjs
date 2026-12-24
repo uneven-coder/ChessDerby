@@ -262,7 +262,7 @@ export async function buildSite() {
 
 export function forbidden(paths) {
     return paths.filter(path => /^(pipeline\/out|public\/sprites)\//.test(path) || RAW_FILES.test(path) || /(^|\/)\.env(?!\.example)/.test(path)
-        || (/\.(png|webp|jpe?g|gif|avif)$/i.test(path) && !/^(extension\/icons\/|app\/icon\.)/.test(path)));
+        || (/\.(png|webp|jpe?g|gif|avif)$/i.test(path) && !/^(extension\/icons\/|app\/icon\.|media\/)/.test(path)));
 }
 
 function setup() {

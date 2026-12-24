@@ -54,7 +54,7 @@ test('the zip needs the password, and unpacking takes only sprite files', async 
 });
 
 test('raw art, secrets and images are refused from commits', () => {
-    assert.deepEqual(assets.forbidden(['app/page.tsx', 'extension/icons/16.png', '.env.example', 'lib/core.js']), []);
+    assert.deepEqual(assets.forbidden(['app/page.tsx', 'extension/icons/16.png', 'media/chess-com.webp', '.env.example', 'lib/core.js']), []);
     const bad = ['model.fbx', 'clips/a.anim', 'pipeline/out/raw.zip', '.env', '.env.local', 'public/sprites/index.bin', 'pipeline/out/units/x/unit.json', 'docs/shot.png'];
     assert.deepEqual(assets.forbidden(bad), bad);
 });
