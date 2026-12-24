@@ -21,6 +21,7 @@ export default function Credits() {
 
       <h2>Your extension</h2>
       <p>The extension you build is made in your browser and is yours to run on your own computer. It has no accounts and no tracking, and it contacts this site only when you press Update. Please do not redistribute built extensions, or the files inside them.</p>
+      <p>This website counts visits and page speed with Vercel&apos;s <a href="https://vercel.com/docs/analytics/privacy-policy">Web Analytics</a> and <a href="https://vercel.com/docs/speed-insights/privacy-policy">Speed Insights</a>. That includes the page the extension loads when you press Update.</p>
 
       <h2>Takedown</h2>
       <p>If you are a rights holder and want something removed, write to <a href="mailto:cratior@icloud.com">cratior@icloud.com</a> and it will be taken down promptly.</p>

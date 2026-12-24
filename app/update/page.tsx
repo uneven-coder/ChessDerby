@@ -9,6 +9,7 @@ export default function UpdatePage() {
   useEffect(() => {
     const query = new URLSearchParams(window.location.hash.slice(1));
     const to = query.get('to') ?? '';
+    window.history.replaceState(null, '', window.location.pathname);
     if (window.parent === window || !to.startsWith('chrome-extension://')) return;
     const send = (message: object) => window.parent.postMessage(message, to);
     (async () => {

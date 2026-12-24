@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { M_PLUS_Rounded_1c } from 'next/font/google';
+import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import './globals.css';
 
 const rounded = M_PLUS_Rounded_1c({ subsets: ['latin'], weight: ['500', '800'], display: 'swap' });
@@ -30,6 +32,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           An unofficial fan project. The characters belong to Cygames, Inc.; it is not affiliated with or endorsed by Cygames, Lichess or Chess.com.
           <Link href="/credits">Credits, sources and takedown</Link>
         </footer>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

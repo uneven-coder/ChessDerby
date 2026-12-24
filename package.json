@@ -19,6 +19,8 @@
     "test": "node --test \"pipeline/tests/*.test.mjs\""
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.1.1",
     "fflate": "^0.8.4",
     "next": "^16.5.3",
     "react": "^19.3.1",
