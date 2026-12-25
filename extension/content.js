@@ -2,6 +2,8 @@ import { advance, assetKey, cellLayout, cleanSettings, clipsOfState, dress, open
 
 const SECRET = typeof __ASSET_KEY__ === 'string' ? __ASSET_KEY__ : '';
 const SETTINGS_KEY = 'chessDerby';
+const STATUS_KEY = 'chessDerbyStatus';
+const ASSET_PATH = /^assets\/[\w-]+\.bin$/;
 const FILES = 'abcdefgh';
 const ROLES = ['king', 'queen', 'rook', 'bishop', 'knight', 'pawn'];
 const PAIRED = new Set(['rook', 'bishop', 'knight']);
@@ -218,17 +220,44 @@ let lastBounds = null;
 let cryptoKey = null;
 let loadingNow = 0;
 let bitmapBytes = 0;
+let viaWorker = false;
+let said = null;
 const records = new Map();
 const bitmaps = new Map();
 const loading = new Set();
 const stills = new Map();
 const queue = [];
 
+/** What the popup shows about the last board page, for browsers with no console to look in. */
+function report(text) {
+    if (text === said) return;
+    said = text;
+    try {
+        chrome.storage.local.set({ [STATUS_KEY]: `${location.hostname}: ${text}` })?.catch?.(() => {});
+    } catch {}
+}
+
+/** Fetches a packaged file, through the background worker where the browser will not let a page do it. */
+async function assetBytes(path) {
+    let refused = 'skipped';
+    if (!viaWorker) {
+        try {
+            const response = await fetch(chrome.runtime.getURL(path));
+            if (response.ok) return await response.arrayBuffer();
+            refused = `answered ${response.status}`;
+        } catch (error) {
+            refused = error.message;
+        }
+    }
+    const answer = await new Promise(resolve => chrome.runtime.sendMessage({ asset: path }, resolve));
+    if (!answer?.data) throw new Error(`${path}: page ${refused}, background ${answer?.error ?? chrome.runtime.lastError?.message ?? 'silent'}`);
+    viaWorker = true;
+    return Uint8Array.from(atob(answer.data), character => character.charCodeAt(0));
+}
+
 async function readAsset(name) {
     cryptoKey ??= assetKey(SECRET);
-    const response = await fetch(chrome.runtime.getURL(`assets/${name}.bin`));
-    if (!response.ok) throw new Error(`missing asset ${name}`);
-    return openAsset(await cryptoKey, await response.arrayBuffer());
+    return openAsset(await cryptoKey, await assetBytes(`assets/${name}.bin`));
 }
 
 function readStill(name) {
@@ -257,7 +286,10 @@ function pump() {
     while (queue.length && loadingNow < (queue[0].priority < 0 ? 8 : 2)) {
         const job = queue.shift();
         loadingNow++;
-        decode(job).catch(error => console.error('[ChessDerby]', error.message)).finally(() => {
+        decode(job).catch(error => {
+            report(`a character could not be drawn (${error.message})`);
+            console.error('[ChessDerby]', error.message);
+        }).finally(() => {
             loadingNow--;
             loading.delete(job.key);
             pump();
@@ -403,6 +435,7 @@ function draw(now) {
             layout.x, layout.y, shown.width, shown.height);
         record.drawn = mark;
         element.dataset.caLive = '';
+        report('characters are showing');
     }
 }
 
@@ -571,7 +604,11 @@ export function createSkin(adapter) {
                 off();
                 return true;
             }
-            table ??= readAsset('index').then(bytes => JSON.parse(new TextDecoder().decode(bytes))).catch(() => null);
+            table ??= readAsset('index').then(bytes => JSON.parse(new TextDecoder().decode(bytes))).catch(error => {
+                table = null;
+                report(`the characters could not be loaded (${error.message})`);
+                return null;
+            });
             const built = await table;
             if (!built) return false;
             move = settings.moveBoard;
@@ -585,6 +622,7 @@ export function createSkin(adapter) {
                 style.textContent = skinCss(built.animations, site);
                 attach(style);
                 animated = built;
+                report('characters loaded, no piece drawn yet');
                 for (const { still } of Object.values(built.animations)) if (still) readStill(still).catch(() => stills.delete(still));
                 loop = requestAnimationFrame(run);
                 timer = setInterval(() => { tick(); watch(); }, 120);
@@ -594,15 +632,35 @@ export function createSkin(adapter) {
     };
 }
 
+/** The background worker's side of assetBytes. */
+function serveAssets() {
+    chrome.runtime.onMessage?.addListener((message, sender, reply) => {
+        if (!ASSET_PATH.test(message?.asset)) return false;
+        fetch(chrome.runtime.getURL(message.asset)).then(async response => {
+            if (!response.ok) throw new Error(`answered ${response.status}`);
+            const bytes = new Uint8Array(await response.arrayBuffer());
+            let text = '';
+            for (let at = 0; at < bytes.length; at += 0x8000) text += String.fromCharCode(...bytes.subarray(at, at + 0x8000));
+            reply({ data: btoa(text) });
+        }).catch(error => reply({ error: error.message }));
+        return true;
+    });
+}
+
+/** Runs as the content script on a chess site, and as the background worker anywhere else. */
 async function main() {
     const adapter = [lichess, chesscom].find(candidate => candidate.detect(location.hostname));
-    if (!adapter) return;
+    if (!adapter) return serveAssets();
+    report('started');
     const skin = createSkin(adapter);
-    const stored = await chrome.storage.local.get(SETTINGS_KEY);
     chrome.storage.onChanged.addListener((changes, area) => {
         if (area === 'local' && changes[SETTINGS_KEY]) skin.set(cleanSettings(changes[SETTINGS_KEY].newValue));
     });
-    await skin.set(cleanSettings(stored[SETTINGS_KEY]));
+    const stored = await Promise.resolve(chrome.storage.local.get(SETTINGS_KEY)).catch(() => null);
+    await skin.set(cleanSettings(stored?.[SETTINGS_KEY]));
 }
 
-if (globalThis.chrome?.runtime?.id) main().catch(error => console.error('[ChessDerby]', error));
+if (globalThis.chrome?.runtime?.getURL) main().catch(error => {
+    report(`stopped (${error.message})`);
+    console.error('[ChessDerby]', error);
+});

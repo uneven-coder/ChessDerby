@@ -14,7 +14,7 @@
   button.quiet { background: transparent; color: var(--accent); border: 2px solid var(--line); }
   .note { margin: 8px 0; font-size: 11px; }
   .updating { margin: 24px auto; }
-  .updating :is(label, input, hr, #reset, #update) { display: none; }
+  .updating :is(label, input, hr, #reset, #update, #seen) { display: none; }
 </style>
 <h1>ChessDerby</h1>
 <label><span>Character pieces</span><input type="checkbox" id="enabled"></label>
@@ -31,6 +31,7 @@
 <label><span>Reacts to being picked up</span><input type="checkbox" id="drag"></label>
 <label><span>Reacts to being attacked</span><input type="checkbox" id="attack"></label>
 <p><button id="reset" type="button" class="quiet">Reset</button></p>
+<p id="seen" class="note"></p>
 <hr>
 <button id="update" type="button">Update</button>
 <p id="status" class="note" role="status"></p>

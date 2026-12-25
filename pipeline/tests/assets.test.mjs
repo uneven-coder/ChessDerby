@@ -153,5 +153,20 @@ test('the built extension hides the key and names, and a downloaded pack runs on
     assert.equal(asked.length, 4, 'one still for each character is loaded up front');
     assert.ok(asked.every(path => pack[path]));
     assert.match(styles[0].textContent, /piece\.white\.king>canvas\.ca-sprite/);
+
+    let serve;
+    const worker = createContext({ ...context, location: { hostname: 'x' }, btoa });
+    worker.chrome = { runtime: { id: 'x', getURL: path => path, onMessage: { addListener: listener => { serve = listener; } } } };
+    runInContext(Buffer.from(pack['content.js']).toString(), worker);
+    assert.equal(serve({ asset: 'manifest.json' }, {}, assert.fail), false);
+
+    const refused = [], rescued = [];
+    const barred = createContext({ ...context, document: { ...context.document, head: { appendChild: element => rescued.push(element) } },
+        fetch: async path => { refused.push(path); throw new Error('blocked by the page'); } });
+    barred.chrome = { ...context.chrome, runtime: { id: 'x', getURL: path => path, sendMessage: (message, reply) => serve(message, {}, reply) } };
+    runInContext(Buffer.from(pack['content.js']).toString(), barred);
+    for (let tries = 0; tries < 100 && !rescued.length; tries++) await new Promise(resolve => setTimeout(resolve, 20));
+    assert.match(rescued[0].textContent, /piece\.white\.king>canvas\.ca-sprite/);
+    assert.deepEqual(refused, ['assets/index.bin'], 'once rescued, it stops asking from the page');
     rmSync(root, { recursive: true, force: true });
 });

@@ -137,6 +137,7 @@ async function updatePage() {
     document.body.classList.add('updating');
     const { config, site, newer } = await check();
     if (!newer) return;
+    if (!window.showDirectoryPicker) return say(`An update is ready on ${site.host}. This browser cannot install it from here: build your set again on the website and add the new file.`);
     const kept = await remembered().catch(() => null);
     const install = element('install');
     say(`An update is ready on ${site.host}.${kept ? '' : ' Press Install, then choose the folder this extension is loaded from (chrome://extensions shows it under Details).'}`);
@@ -177,6 +178,8 @@ async function main() {
         });
     }
     show(await load());
+    const seen = (await chrome.storage.local.get('chessDerbyStatus')).chessDerbyStatus;
+    element('seen').textContent = seen ?? 'Not run on a board yet. Open lichess.org or chess.com, then reopen this.';
     for (const name of SWITCHES) element(name).addEventListener('change', () => save({ [name]: element(name).checked }));
     element('reset').addEventListener('click', async () => show(await save(DEFAULTS)));
     element('update').addEventListener('click', update);
