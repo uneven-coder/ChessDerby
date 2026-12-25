@@ -141,10 +141,11 @@ test('the built extension hides the key and names, and a downloaded pack runs on
         chrome: { runtime: { id: 'x', getURL: path => path }, storage: { local: { get: async () => ({}) }, onChanged: { addListener() {} } } },
         location: { hostname: 'lichess.org' }, window: { scrollBy() {}, innerHeight: 800 },
         fetch: async path => (asked.push(path), { ok: !!pack[path], arrayBuffer: async () => pack[path].slice().buffer }),
-        document: { createElement: () => ({ remove() {} }), head: { appendChild: element => styles.push(element) }, querySelectorAll: () => [],
+        document: { createElement: () => ({ remove() {} }), head: { appendChild: element => styles.push(element) }, querySelectorAll: () => [], querySelector: () => null,
             documentElement: { style: { setProperty() {}, removeProperty() {} } }, dispatchEvent() {} },
         console: { error: (...args) => problems.push(args.join(' ')) },
-        crypto, atob, TextDecoder, Uint8Array, decodeURIComponent, performance, setInterval: () => 0, clearInterval() {}, requestAnimationFrame: () => 1, cancelAnimationFrame() {}
+        crypto, atob, TextDecoder, Uint8Array, decodeURIComponent, performance, setInterval: () => 0, clearInterval() {}, requestAnimationFrame: () => 1, cancelAnimationFrame() {},
+        setTimeout: (run, wait, ...args) => setTimeout(run, 50, ...args)
     });
     runInContext(Buffer.from(pack['content.js']).toString(), context);
     for (let tries = 0; tries < 100 && !styles.length; tries++) await new Promise(resolve => setTimeout(resolve, 20));
@@ -160,5 +161,15 @@ test('the built extension hides the key and names, and a downloaded pack runs on
     runInContext(Buffer.from(pack['content.js']).toString(), barred);
     for (let tries = 0; tries < 100 && said.length < 2; tries++) await new Promise(resolve => setTimeout(resolve, 20));
     assert.equal(said.at(-1), 'lichess.org: the characters could not be loaded (assets/index.bin: blocked by the page)');
+
+    const drawn = [], notices = [];
+    const deaf = createContext({ ...context, document: { ...context.document, head: { appendChild: element => drawn.push(element) },
+        createElement: () => ({ remove() {}, style: {} }), querySelector: () => ({}),
+        documentElement: { ...context.document.documentElement, appendChild: element => notices.push(element) } } });
+    deaf.chrome = { runtime: context.chrome.runtime, storage: { local: { get: () => new Promise(() => {}), set() { throw new Error('no storage'); } } } };
+    runInContext(Buffer.from(pack['content.js']).toString(), deaf);
+    for (let tries = 0; tries < 100 && !(drawn.length && notices.length); tries++) await new Promise(resolve => setTimeout(resolve, 20));
+    assert.match(drawn[0].textContent, /piece\.white\.king>canvas\.ca-sprite/, 'broken storage does not stop the characters');
+    assert.match(notices[0].textContent, /^ChessDerby: /, 'nothing drawn on a board page is said on the page');
     rmSync(root, { recursive: true, force: true });
 });

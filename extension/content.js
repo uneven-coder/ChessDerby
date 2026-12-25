@@ -3,6 +3,10 @@ import { advance, assetKey, cellLayout, cleanSettings, clipsOfState, dress, open
 const SECRET = typeof __ASSET_KEY__ === 'string' ? __ASSET_KEY__ : '';
 const SETTINGS_KEY = 'chessDerby';
 const STATUS_KEY = 'chessDerbyStatus';
+const SHOWING = 'characters are showing';
+const SWITCHED_OFF = 'switched off in the popup';
+const STORAGE_WAIT = 1500;
+const NOTICE_AFTER = 8000;
 const FILES = 'abcdefgh';
 const ROLES = ['king', 'queen', 'rook', 'bishop', 'knight', 'pawn'];
 const PAIRED = new Set(['rook', 'bishop', 'knight']);
@@ -220,19 +224,33 @@ let cryptoKey = null;
 let loadingNow = 0;
 let bitmapBytes = 0;
 let said = null;
+let notice = null;
 const records = new Map();
 const bitmaps = new Map();
 const loading = new Set();
 const stills = new Map();
 const queue = [];
 
-/** What the popup shows about the last board page, for browsers with no console to look in. */
+/** How far the script got, shown by the popup and the page notice, for browsers with no console. */
 function report(text) {
     if (text === said) return;
     said = text;
+    if (text === SHOWING || text === SWITCHED_OFF) notice?.remove();
+    else if (notice) notice.textContent = `ChessDerby: ${text}`;
     try {
         chrome.storage.local.set({ [STATUS_KEY]: `${location.hostname}: ${text}` })?.catch?.(() => {});
     } catch {}
+}
+
+/** Says on the board page why no character has appeared, needing nothing from the extension APIs. */
+function showNotice(boardSelector) {
+    if (said === SHOWING || said === SWITCHED_OFF || !document.querySelector(boardSelector)) return;
+    notice = document.createElement('div');
+    notice.textContent = `ChessDerby: ${said}`;
+    Object.assign(notice.style, { position: 'fixed', left: '8px', right: '8px', bottom: '8px', zIndex: '2147483647',
+        padding: '8px 12px', borderRadius: '8px', background: '#3b2233', color: '#fff', font: '13px/1.4 sans-serif' });
+    notice.onclick = () => notice.remove();
+    document.documentElement.appendChild(notice);
 }
 
 async function readAsset(name) {
@@ -418,7 +436,7 @@ function draw(now) {
             layout.x, layout.y, shown.width, shown.height);
         record.drawn = mark;
         element.dataset.caLive = '';
-        report('characters are showing');
+        report(SHOWING);
     }
 }
 
@@ -584,9 +602,11 @@ export function createSkin(adapter) {
     return {
         async set(settings) {
             if (!settings.enabled) {
+                report(SWITCHED_OFF);
                 off();
                 return true;
             }
+            if (!animated) report('loading characters');
             table ??= readAsset('index').then(bytes => JSON.parse(new TextDecoder().decode(bytes))).catch(error => {
                 table = null;
                 report(`the characters could not be loaded (${error.message})`);
@@ -619,15 +639,19 @@ async function main() {
     const adapter = [lichess, chesscom].find(candidate => candidate.detect(location.hostname));
     if (!adapter) return;
     report('started');
+    setTimeout(() => showNotice(adapter.boardSelector), NOTICE_AFTER);
     const skin = createSkin(adapter);
-    chrome.storage.onChanged.addListener((changes, area) => {
+    const apply = stored => skin.set(cleanSettings(stored?.[SETTINGS_KEY]));
+    globalThis.chrome?.storage?.onChanged?.addListener((changes, area) => {
         if (area === 'local' && changes[SETTINGS_KEY]) skin.set(cleanSettings(changes[SETTINGS_KEY].newValue));
     });
-    const stored = await Promise.resolve(chrome.storage.local.get(SETTINGS_KEY)).catch(() => null);
-    await skin.set(cleanSettings(stored?.[SETTINGS_KEY]));
+    const read = Promise.resolve().then(() => chrome.storage.local.get(SETTINGS_KEY)).catch(() => null);
+    const stored = await Promise.race([read, new Promise(resolve => setTimeout(resolve, STORAGE_WAIT, 'late'))]);
+    if (stored === 'late') read.then(found => found && apply(found));
+    await apply(stored);
 }
 
-if (globalThis.chrome?.runtime?.getURL) main().catch(error => {
+if (globalThis.document && globalThis.location) main().catch(error => {
     report(`stopped (${error.message})`);
     console.error('[ChessDerby]', error);
 });
