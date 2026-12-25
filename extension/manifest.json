@@ -17,9 +17,6 @@
     "default_title": "ChessDerby",
     "default_popup": "popup.html"
   },
-  "background": {
-    "service_worker": "content.js"
-  },
   "content_scripts": [
     {
       "matches": [

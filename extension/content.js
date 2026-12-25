@@ -3,7 +3,6 @@ import { advance, assetKey, cellLayout, cleanSettings, clipsOfState, dress, open
 const SECRET = typeof __ASSET_KEY__ === 'string' ? __ASSET_KEY__ : '';
 const SETTINGS_KEY = 'chessDerby';
 const STATUS_KEY = 'chessDerbyStatus';
-const ASSET_PATH = /^assets\/[\w-]+\.bin$/;
 const FILES = 'abcdefgh';
 const ROLES = ['king', 'queen', 'rook', 'bishop', 'knight', 'pawn'];
 const PAIRED = new Set(['rook', 'bishop', 'knight']);
@@ -220,7 +219,6 @@ let lastBounds = null;
 let cryptoKey = null;
 let loadingNow = 0;
 let bitmapBytes = 0;
-let viaWorker = false;
 let said = null;
 const records = new Map();
 const bitmaps = new Map();
@@ -237,27 +235,12 @@ function report(text) {
     } catch {}
 }
 
-/** Fetches a packaged file, through the background worker where the browser will not let a page do it. */
-async function assetBytes(path) {
-    let refused = 'skipped';
-    if (!viaWorker) {
-        try {
-            const response = await fetch(chrome.runtime.getURL(path));
-            if (response.ok) return await response.arrayBuffer();
-            refused = `answered ${response.status}`;
-        } catch (error) {
-            refused = error.message;
-        }
-    }
-    const answer = await new Promise(resolve => chrome.runtime.sendMessage({ asset: path }, resolve));
-    if (!answer?.data) throw new Error(`${path}: page ${refused}, background ${answer?.error ?? chrome.runtime.lastError?.message ?? 'silent'}`);
-    viaWorker = true;
-    return Uint8Array.from(atob(answer.data), character => character.charCodeAt(0));
-}
-
 async function readAsset(name) {
     cryptoKey ??= assetKey(SECRET);
-    return openAsset(await cryptoKey, await assetBytes(`assets/${name}.bin`));
+    const path = `assets/${name}.bin`;
+    const response = await fetch(chrome.runtime.getURL(path)).catch(error => { throw new Error(`${path}: ${error.message}`); });
+    if (!response.ok) throw new Error(`${path}: answered ${response.status}`);
+    return openAsset(await cryptoKey, await response.arrayBuffer());
 }
 
 function readStill(name) {
@@ -632,25 +615,9 @@ export function createSkin(adapter) {
     };
 }
 
-/** The background worker's side of assetBytes. */
-function serveAssets() {
-    chrome.runtime.onMessage?.addListener((message, sender, reply) => {
-        if (!ASSET_PATH.test(message?.asset)) return false;
-        fetch(chrome.runtime.getURL(message.asset)).then(async response => {
-            if (!response.ok) throw new Error(`answered ${response.status}`);
-            const bytes = new Uint8Array(await response.arrayBuffer());
-            let text = '';
-            for (let at = 0; at < bytes.length; at += 0x8000) text += String.fromCharCode(...bytes.subarray(at, at + 0x8000));
-            reply({ data: btoa(text) });
-        }).catch(error => reply({ error: error.message }));
-        return true;
-    });
-}
-
-/** Runs as the content script on a chess site, and as the background worker anywhere else. */
 async function main() {
     const adapter = [lichess, chesscom].find(candidate => candidate.detect(location.hostname));
-    if (!adapter) return serveAssets();
+    if (!adapter) return;
     report('started');
     const skin = createSkin(adapter);
     chrome.storage.onChanged.addListener((changes, area) => {
